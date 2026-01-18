@@ -88,23 +88,29 @@ public class ApeAttributesPanelManager : MonoBehaviour
             List<RaycastResult> results = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointerData, results);
             
-            // 检查是否点击了猿人
+            // 检查是否点击了猿人（通过检查是否有ApeEntity组件）
             bool clickedOnApe = false;
             foreach (RaycastResult result in results)
             {
                 GameObject obj = result.gameObject;
-                // 检查是否是猿人（通过检查对象名称或父对象）
-                if (obj.name == "ApeTop" || obj.name == "ApeRight" || 
-                    obj.name == "ApeBottom" || obj.name == "ApeLeft" ||
-                    (obj.transform.parent != null && 
-                     (obj.transform.parent.name == "ApeTop" || 
-                      obj.transform.parent.name == "ApeRight" ||
-                      obj.transform.parent.name == "ApeBottom" ||
-                      obj.transform.parent.name == "ApeLeft")))
+                // 检查当前对象或其父对象是否有ApeEntity组件
+                if (obj.GetComponent<ApeEntity>() != null)
                 {
                     clickedOnApe = true;
                     break;
                 }
+                // 检查父对象
+                Transform parent = obj.transform.parent;
+                while (parent != null)
+                {
+                    if (parent.GetComponent<ApeEntity>() != null)
+                    {
+                        clickedOnApe = true;
+                        break;
+                    }
+                    parent = parent.parent;
+                }
+                if (clickedOnApe) break;
             }
             
             // 如果点击的不是猿人，且面板显示，则隐藏并取消选中
@@ -119,4 +125,5 @@ public class ApeAttributesPanelManager : MonoBehaviour
         }
     }
 }
+
 
