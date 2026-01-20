@@ -13,10 +13,32 @@ public class ApeAttributesPanelManager : MonoBehaviour
     public Text luckText;
     public Text leaderText;
     
+    [Header("Value Text References")]
+    public Text strengthValueText;  // 显示力量数值
+    public Text huntingValueText;    // 显示狩猎数值
+    public Text skillValueText;      // 显示技能数值
+    public Text toolValueText;       // 显示工具数值
+    public Text luckValueText;       // 显示运气数值
+    public Text leaderValueText;     // 显示族长数值
+    
+    [Header("Progress Bar References")]
+    public Image strengthProgressBar;
+    public Image huntingProgressBar;
+    public Image skillProgressBar;
+    public Image toolProgressBar;
+    public Image luckProgressBar;
+    public Image leaderProgressBar;
+    
+    [Header("Progress Bar Settings")]
+    public float progressBarMaxWidth = 200f; // 进度条的最大宽度（与背景宽度相同）
+    
     [Header("Animation")]
     public PanelSlideDownAnimation slideAnimation;
     
     private ApeSelectionManager apeSelectionManager;
+    
+    // 属性最大值（用于计算进度条百分比）
+    private const int MAX_ATTRIBUTE_VALUE = 100;
     
     void Start()
     {
@@ -32,14 +54,37 @@ public class ApeAttributesPanelManager : MonoBehaviour
     
     void InitializeLabels()
     {
- 
-        // 设置固定的标签文字
-        if (strengthText != null) strengthText.text = "力量：";
-        if (huntingText != null) huntingText.text = "狩猎：";
-        if (skillText != null) skillText.text = "技能：";
-        if (toolText != null) toolText.text = "工具：";
-        if (luckText != null) luckText.text = "运气：";
-        if (leaderText != null) leaderText.text = "族长：";
+        // 设置固定的标签文字（只显示名称，不显示数值）
+        if (strengthText != null) strengthText.text = "力量";
+        if (huntingText != null) huntingText.text = "狩猎";
+        if (skillText != null) skillText.text = "技能";
+        if (toolText != null) toolText.text = "工具";
+        if (luckText != null) luckText.text = "运气";
+        if (leaderText != null) leaderText.text = "族长";
+        
+        // 初始化进度条为0
+        ResetProgressBars();
+    }
+    
+    void ResetProgressBars()
+    {
+        ResetProgressBarWidth(strengthProgressBar);
+        ResetProgressBarWidth(huntingProgressBar);
+        ResetProgressBarWidth(skillProgressBar);
+        ResetProgressBarWidth(toolProgressBar);
+        ResetProgressBarWidth(luckProgressBar);
+        ResetProgressBarWidth(leaderProgressBar);
+    }
+    
+    void ResetProgressBarWidth(Image progressBar)
+    {
+        if (progressBar == null) return;
+        
+        RectTransform rectTransform = progressBar.GetComponent<RectTransform>();
+        if (rectTransform != null)
+        {
+            rectTransform.sizeDelta = new Vector2(0, rectTransform.sizeDelta.y);
+        }
     }
     
     public void ShowPanel(GameObject ape)
@@ -68,13 +113,36 @@ public class ApeAttributesPanelManager : MonoBehaviour
     
     void UpdateAttributes(ApeData data)
     {
-        // 更新数值部分，保留固定标签
-        if (strengthText != null) strengthText.text = $"力量：{data.strength}";
-        if (huntingText != null) huntingText.text = $"狩猎：{data.hunting}";
-        if (skillText != null) skillText.text = $"技能：{data.skill}";
-        if (toolText != null) toolText.text = $"工具：{data.tool}";
-        if (luckText != null) luckText.text = $"运气：{data.luck}";
-        if (leaderText != null) leaderText.text = $"族长：{data.leader}";
+        // 属性名称Text保持不变（只显示名称，在InitializeLabels中已设置）
+        
+        // 更新数值Text（显示在进度条右边）
+        if (strengthValueText != null) strengthValueText.text = data.strength.ToString();
+        if (huntingValueText != null) huntingValueText.text = data.hunting.ToString();
+        if (skillValueText != null) skillValueText.text = data.skill.ToString();
+        if (toolValueText != null) toolValueText.text = data.tool.ToString();
+        if (luckValueText != null) luckValueText.text = data.luck.ToString();
+        if (leaderValueText != null) leaderValueText.text = data.leader.ToString();
+        
+        // 更新进度条宽度（将属性值1-100转换为宽度）
+        UpdateProgressBarWidth(strengthProgressBar, data.strength);
+        UpdateProgressBarWidth(huntingProgressBar, data.hunting);
+        UpdateProgressBarWidth(skillProgressBar, data.skill);
+        UpdateProgressBarWidth(toolProgressBar, data.tool);
+        UpdateProgressBarWidth(luckProgressBar, data.luck);
+        UpdateProgressBarWidth(leaderProgressBar, data.leader);
+    }
+    
+    void UpdateProgressBarWidth(Image progressBar, int value)
+    {
+        if (progressBar == null) return;
+        
+        RectTransform rectTransform = progressBar.GetComponent<RectTransform>();
+        if (rectTransform != null)
+        {
+            // 计算宽度：value / 100 * 最大宽度
+            float width = (value / (float)MAX_ATTRIBUTE_VALUE) * progressBarMaxWidth;
+            rectTransform.sizeDelta = new Vector2(width, rectTransform.sizeDelta.y);
+        }
     }
     
     void Update()
